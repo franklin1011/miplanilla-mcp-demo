@@ -55,3 +55,34 @@ def test_mcp():
                 r = rpc("tools/call", {"name": name, "arguments": args})
                 assert not r.get("isError") and "Simulación" in str(r)
     anyio.run(check)
+
+
+def test_verificador_sin_red(monkeypatch, tmp_path):
+    import importlib.util
+    from pathlib import Path
+    from starlette.testclient import TestClient
+    import secrets
+
+    spec = importlib.util.spec_from_file_location("verificar", Path(__file__).resolve().parents[1] / "verificar.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    monkeypatch.chdir(tmp_path)
+    key = secrets.token_urlsafe()
+    s.KEY.write_text(key)
+    with TestClient(s.app_con_clave(key)) as client:
+        class Conexion:
+            def __init__(self, host, port, timeout):
+                assert host == "127.0.0.1" and port == 8765
+
+            def request(self, method, path, body, headers):
+                self.response = client.request(method, path, content=body, headers=headers)
+
+            def getresponse(self):
+                self.response.status = self.response.status_code
+                return self.response
+
+            def close(self):
+                pass
+
+        monkeypatch.setattr(modulo, "HTTPConnection", Conexion)
+        modulo.verificar(8765)

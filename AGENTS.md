@@ -13,7 +13,8 @@ Trabaja con la sesión propia del operador. Nunca pidas contraseñas, códigos 2
 3. Si ya estás en el repositorio, no vuelvas a clonarlo. De lo contrario, copia la URL HTTPS de **Code** en GitHub, ejecuta `git clone URL_COPIADA` y entra con `cd miplanilla-mcp-demo`. Con ZIP, descomprime y entra en la carpeta que contiene pyproject.toml. Prefiere Git para actualizar.
 4. Ejecuta el bloque del [README](README.md#arranque-rápido). Usa Python 3.12 y el entorno .venv gestionado por uv. Conserva uv.lock. Si no hay una distribución compatible de OCR, comprueba Python y arquitectura antes de cambiar versiones. Evita instalar paquetes globalmente.
 5. Comprueba el mensaje de modo DEMO y que el proceso siga activo. En el primer arranque se crea .env.mcp en la carpeta actual. Es una sola clave, sin prefijo. El operador debe abrirla localmente en un editor privado, copiar el valor exclusivamente al campo secreto de GHL y limpiar el portapapeles. No lo imprimas. Restringe la carpeta a su cuenta. Si se expone, cierra el túnel, detén el servidor, elimina solo esa clave con permiso, reinicia y actualiza el encabezado.
-6. Desde una segunda terminal ejecuta `ngrok http 8765 --inspect=false`. Mantén ambas ventanas abiertas y evita la suspensión del equipo. No abras puertos en el router. Usa el HTTPS de esta sesión y añade /mcp una sola vez.
+6. En otra terminal, desde la misma carpeta, ejecuta `uv run --locked python verificar.py`. Si cambiaste el puerto, añade `--port 8766` con el puerto elegido. La comprobación exige 403 sin clave, inicializa MCP con la clave y valida ambas simulaciones. Solo ejecútala contra tu propio proceso recién iniciado. Si falla, no abras el túnel.
+7. Desde la segunda terminal ejecuta `ngrok http 8765 --inspect=false`. Mantén ambas ventanas abiertas y evita la suspensión del equipo. No abras puertos en el router. Usa el HTTPS de esta sesión y añade /mcp una sola vez.
 
 ## Conexión en la cuenta compartida
 
@@ -47,3 +48,24 @@ Solo para una prueba supervisada con permiso explícito del titular y del respon
 - Si cambia la URL de ngrok, actualiza solo la conexión de pruebas autorizada. Si falta Chromium, repite su instalación con el mismo uv y entorno.
 - Para actualizar una instalación Git limpia, cierra la demo, revisa `git status --short`, registra `git rev-parse HEAD`, ejecuta `git pull --ff-only` en main, revisa el diff y repite sincronización, pruebas y arranque. Si hay cambios locales o divergencia, detente y consérvalos. Para volver a una revisión conocida usa `git switch --detach SHA_ANTERIOR` con el árbol limpio y repite la instalación. Regresa con `git switch main`.
 - Informa sistema, versión, pruebas, modo, herramientas descubiertas, resultado de cada simulación y cierre. Distingue pruebas locales, conexión GHL y consultas externas. Omite datos privados incluso en errores.
+
+## Instalar o actualizar desde el PR abierto
+
+La rama de este PR es `demo/verificacion-local`. Mientras siga abierto, usa esa rama para disponer del verificador. La descarga predeterminada de main puede no incluirlo. Para trabajar sin Git, entra en la rama del PR y usa Code → Download ZIP. Al actualizar un ZIP, extrae en otra carpeta privada, genera otra clave y actualiza el encabezado del conector de pruebas.
+
+En un clon Git con origin apuntando al repositorio público, comprueba primero que no haya cambios locales. Ejecuta los comandos de uno en uno. Si alguno falla, no sigas.
+
+```sh
+git status --short
+git fetch origin
+git switch demo/verificacion-local
+git rev-parse HEAD
+git pull --ff-only origin demo/verificacion-local
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked miplanilla-mcp
+```
+
+Revisa los cambios antes de ejecutar código nuevo. Desde la segunda terminal repite el verificador y las dos pruebas de GHL. Cuando el PR esté integrado, vuelve a main y sigue la actualización normal.
+
+Para proponer mejoras al mismo PR necesitas permiso de escritura en su rama de origen. Confirma en GitHub que sigue abierto y que la rama coincide. Actualiza primero, modifica solo archivos necesarios, ejecuta las pruebas, revisa `git diff` y prepara archivos individuales con `git add RUTA`. Revisa `git diff --cached` en busca de credenciales y datos personales. Con autorización expresa, crea el commit y ejecuta `git push origin HEAD:demo/verificacion-local`. Comprueba el último commit en el PR. Nunca fuerces el envío. El acceso a GHL no concede permisos en GitHub. Sin acceso de escritura, entrega el parche revisado al responsable.

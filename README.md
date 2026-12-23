@@ -15,7 +15,9 @@ uv run --locked pytest -q
 uv run --locked miplanilla-mcp
 ```
 
-En otra terminal abre el túnel con `ngrok http 8765 --inspect=false`. Usa la URL HTTPS que indique ngrok seguida de `/mcp`. En GoHighLevel selecciona autenticación **Header** con nombre `X-MCP-Key` y valor del archivo privado `.env.mcp` generado en el primer arranque.
+Antes de abrir el túnel, en otra terminal desde la misma carpeta ejecuta `uv run --locked python verificar.py`. Espera OK para ambas herramientas y la autenticación. Si falla, revisa [el diagnóstico](AGENTS.md#diagnóstico-y-actualización).
+
+Luego abre el túnel con `ngrok http 8765 --inspect=false`. Usa la URL HTTPS que indique ngrok seguida de `/mcp`. En GoHighLevel selecciona autenticación **Header** con nombre `X-MCP-Key` y valor del archivo privado `.env.mcp` generado en el primer arranque.
 
 En **Test your agent**, prueba «Consulta mi EPS en ADRES con CC 00000000» y después «Consulta RUAF con CC 00000000 expedida el 01/01/2000». Verifica que ambas respuestas digan «Simulación». No conectes la demo a conversaciones de clientes.
 
